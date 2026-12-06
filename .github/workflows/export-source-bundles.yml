@@ -1,1 +1,201 @@
+name: Export Source Bundles for Audit
 
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Bundle source and config files by architecture layer
+        run: |
+          python3 - <<'PYEOF'
+          import os
+          from pathlib import Path
+
+          ROOT = Path(".")
+          OUT = Path("export_bundles")
+          OUT.mkdir(exist_ok=True)
+
+          BUNDLES = [
+              ("01_skeleton_entry_config.txt", [
+                  ".gitignore",
+                  "gradle.properties",
+                  "settings.gradle.kts",
+                  "build.gradle.kts",
+                  "gradle/wrapper/gradle-wrapper.properties",
+                  "cover-shell/build.gradle.kts",
+                  "cover-shell/src/main/AndroidManifest.xml",
+                  "cover-shell/src/main/assets/xposed_init",
+                  "cover-shell/src/main/res/values/arrays.xml",
+                  "cover-shell/src/main/res/values/strings.xml",
+                  "cover-shell/src/main/res/values/styles.xml",
+                  "system-bridge/build.gradle.kts",
+                  "system-bridge/src/main/AndroidManifest.xml",
+                  "system-bridge/src/main/assets/xposed_init",
+                  "system-bridge/src/main/res/values/arrays.xml",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverHookEntry.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/SystemBridgeEntry.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/session/CoverSession.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/CoverSessionCoordinator.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/RuntimeFacts.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/SystemHomeController.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/config/CoverDisplayConfig.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/config/AppDisplayProfileConfig.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/config/CoverLaunchConfig.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverQsModeConfig.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverQsGridConfig.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverRuntime.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverDisplayResolver.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverDisplaySelector.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/ModuleLanguageStore.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/ModuleThemeStore.kt",
+              ]),
+              ("02a_system_display_routing_policies.txt", [
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/NativeSecondaryHomeRouter.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/CoverDisplayConfigurationController.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/DisplayChannelModePolicy.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/CoverDisplayPolicy.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/ExternalDisplayDexPolicy.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/CoverRecentsPolicy.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/CoverRotationLockPolicy.kt",
+                  "system-bridge/src/main/java/com/flexunlock/dexlsp/system/runtime/CoverWallpaperTokenPolicy.kt",
+              ]),
+              ("03_systemui_keyguard_notif_aod.txt", [
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/SystemUiHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/AodServiceHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/NativeCoverKeyguardHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/NativeCoverKeyguardTransitionHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/NativeCoverNotificationPageHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/NativeCoverNotificationPopupHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/NotificationDismissPolicy.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/UsbStatusTitle.kt",
+              ]),
+              ("04_systemui_statusbar_qs.txt", [
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/NativeCoverStatusBarHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/NativeCoverQuickSettingsEditorHooks.kt",
+              ]),
+              ("05_launcher_hooks.txt", [
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/LauncherHooks.kt",
+              ]),
+              ("06_oem_app_hooks.txt", [
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/GoodLockHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/OneHandOperationHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/SamsungCameraHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/SamsungDialerHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/SettingsHooks.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverImeHooks.kt",
+              ]),
+              ("07_control_ui_and_drawer.txt", [
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverDexControlActivity.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverDrawerPresentation.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverLaunchAllowlistPanel.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverLaunchAllowlistAdapter.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverLaunchAllowlistPresentation.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/CoverLaunchPackageCatalog.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/DebugLogCaptureService.kt",
+                  "cover-shell/src/main/java/com/flexunlock/dexlsp/GitHubReleaseChecker.kt",
+                  "cover-shell/src/main/res/values-en/strings.xml",
+              ]),
+          ]
+
+          seen = set()
+          for _, files in BUNDLES:
+              seen.update(files)
+
+          # 动态收集 system-bridge 剩余所有策略类 (锁屏/超时/亮度/输入法/应用配置/GoodLock等)
+          sys_bridge_rest = sorted(
+              p.as_posix()
+              for p in Path("system-bridge/src/main/java").rglob("*.kt")
+              if p.as_posix() not in seen
+          )
+          BUNDLES.insert(2, ("02b_system_lock_app_ime_policies.txt", sys_bridge_rest))
+          seen.update(sys_bridge_rest)
+
+          # 动态收集全部单元测试
+          test_files = sorted(
+              p.as_posix()
+              for p in Path("cover-shell/src/test").rglob("*.kt")
+              if p.as_posix() not in seen
+          )
+          BUNDLES.append(("08_unit_tests.txt", test_files))
+          seen.update(test_files)
+
+          # 全仓兜底扫描: 检查除图标/APK/工作流/已知文档外的任何遗漏源码与配置文件
+          ALLOWED_EXTS = {".kt", ".java", ".kts", ".xml", ".properties", ".pro", ".json", ".sh", ".gradle"}
+          IGNORED_PREFIXES = (".git/", ".github/", "export_bundles/", "releases/")
+          IGNORED_PATH_PARTS = ("/res/drawable/", "/res/mipmap")
+          missed = []
+          for p in sorted(ROOT.rglob("*")):
+              if not p.is_file():
+                  continue
+              rel = p.as_posix()
+              if rel in seen:
+                  continue
+              if any(rel.startswith(pref) for pref in IGNORED_PREFIXES):
+                  continue
+              if any(part in f"/{rel}" for part in IGNORED_PATH_PARTS):
+                  continue
+              if p.suffix in ALLOWED_EXTS or p.name == "xposed_init":
+                  missed.append(rel)
+
+          if missed:
+              BUNDLES.append(("09_missed_source_and_config.txt", missed))
+              seen.update(missed)
+
+          index_lines = ["# FlexUnlock Source Bundle Index\n"]
+          summary_rows = ["| Bundle | Files | Size (KB) |", "| --- | ---: | ---: |"]
+
+          for bundle_name, rel_paths in BUNDLES:
+              chunks = []
+              included = 0
+              index_lines.append(f"\n## {bundle_name}")
+              for rel in rel_paths:
+                  path = Path(rel)
+                  if not path.is_file():
+                      index_lines.append(f"- [MISSING] {rel}")
+                      continue
+                  text = path.read_text(encoding="utf-8", errors="replace")
+                  line_cnt = text.count("\n") + (0 if text.endswith("\n") else 1)
+                  size_b = path.stat().st_size
+                  header = f"\n{'='*80}\nFILE: {rel} | LINES: {line_cnt} | BYTES: {size_b}\n{'='*80}\n"
+                  chunks.append(header + text + ("\n" if not text.endswith("\n") else ""))
+                  index_lines.append(f"- {rel} ({line_cnt} lines, {size_b} B)")
+                  included += 1
+
+              out_file = OUT / bundle_name
+              out_file.write_text("".join(chunks), encoding="utf-8")
+              kb = out_file.stat().st_size / 1024.0
+              summary_rows.append(f"| `{bundle_name}` | {included} | {kb:.1f} |")
+
+          # 附带全仓文件清单，明确标注哪些被故意忽略(如APK/图标/已读文档)
+          index_lines.append("\n## Skipped / Non-Bundled Repository Files")
+          for p in sorted(ROOT.rglob("*")):
+              if not p.is_file():
+                  continue
+              rel = p.as_posix()
+              if rel.startswith(".git/") or rel.startswith("export_bundles/"):
+                  continue
+              if rel not in seen:
+                  index_lines.append(f"- {rel} ({p.stat().st_size} B)")
+
+          index_file = OUT / "00_manifest_index.txt"
+          index_file.write_text("\n".join(index_lines) + "\n", encoding="utf-8")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as sf:
+                  sf.write("### Exported Source Bundles\n\n")
+                  sf.write("\n".join(summary_rows) + "\n")
+          PYEOF
+
+      - name: Upload bundled text files
+        uses: actions/upload-artifact@v4
+        with:
+          name: flexunlock-source-bundles
+          path: export_bundles/*.txt
+          retention-days: 7
+          if-no-files-found: error
