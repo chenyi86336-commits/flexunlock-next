@@ -1,0 +1,168 @@
+name: Build and Test FlexUnlock
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK 34
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: "34.0.0"
+
+      - name: Apply root flexunlock-patch.zip overlay
+        run: |
+          python3 - <<'PYEOF'
+          import shutil
+          import subprocess
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          zip_path = Path("flexunlock-patch.zip")
+          if not zip_path.is_file():
+              print("flexunlock-patch.zip not found in repo root; building current repository tree as-is.")
+              raise SystemExit(0)
+
+          stage = Path(".flexunlock_patch_stage")
+          if stage.exists():
+              shutil.rmtree(stage)
+          stage.mkdir(parents=True)
+
+          with zipfile.ZipFile(zip_path, "r") as zf:
+              for info in zf.infolist():
+                  if info.is_dir():
+                      continue
+                  rel = Path(info.filename)
+                  if rel.is_absolute() or ".." in rel.parts:
+                      raise RuntimeError(f"Unsafe zip path: {info.filename}")
+                  dest = stage / rel
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  with zf.open(info, "r") as src, open(dest, "wb") as out:
+                      shutil.copyfileobj(src, out)
+
+          files_root = stage / "files"
+          copied = 0
+          if files_root.is_dir():
+              for src_file in sorted(files_root.rglob("*")):
+                  if not src_file.is_file():
+                      continue
+                  rel = src_file.relative_to(files_root)
+                  dest = Path(".") / rel
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src_file, dest)
+                  copied += 1
+          print(f"Copied {copied} standalone/full files from flexunlock-patch.zip")
+
+          patch_script = stage / "apply_patch.py"
+          if patch_script.is_file():
+              subprocess.run([sys.executable, str(patch_script)], check=True)
+
+          shutil.rmtree(stage)
+          print("flexunlock-patch.zip applied cleanly.")
+          PYEOF
+
+      - name: Prepare release signing if Secrets exist
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          python3 - <<'PYEOF'
+          import base64
+          import os
+          from pathlib import Path
+
+          b64 = os.environ.get("KEYSTORE_BASE64", "").strip()
+          sp = os.environ.get("KEYSTORE_PASSWORD", "").strip()
+          ka = os.environ.get("KEY_ALIAS", "").strip()
+          kp = os.environ.get("KEY_PASSWORD", "").strip()
+
+          if b64 and sp and ka and kp:
+              ks = Path("release-signing.jks")
+              ks.write_bytes(base64.b64decode(b64))
+              Path("keystore.properties").write_text(
+                  f"storeFile={ks.resolve()}\n"
+                  f"storePassword={sp}\n"
+                  f"keyAlias={ka}\n"
+                  f"keyPassword={kp}\n",
+                  encoding="utf-8",
+              )
+              print("Release signing configured from repository secrets.")
+          else:
+              print("Keystore secrets not configured; will build unsigned release APK + installable debug APK.")
+          PYEOF
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Run unit tests, lint, and assemble APKs
+        run: |
+          gradle :cover-shell:testReleaseUnitTest :cover-shell:lintVitalRelease :cover-shell:assembleRelease :cover-shell:assembleDebug --no-daemon
+
+      - name: Collect build outputs
+        run: |
+          python3 - <<'PYEOF'
+          import shutil
+          from pathlib import Path
+
+          out_dir = Path("dist_artifacts")
+          if out_dir.exists():
+              shutil.rmtree(out_dir)
+          out_dir.mkdir(parents=True)
+
+          version = "custom"
+          gp = Path("gradle.properties")
+          if gp.is_file():
+              for line in gp.read_text(encoding="utf-8").splitlines():
+                  if line.startswith("VERSION_NAME="):
+                      version = line.split("=", 1)[1].strip()
+
+          rel_signed = Path("cover-shell/build/outputs/apk/release/cover-shell-release.apk")
+          rel_unsigned = Path("cover-shell/build/outputs/apk/release/cover-shell-release-unsigned.apk")
+          dbg_apk = Path("cover-shell/build/outputs/apk/debug/cover-shell-debug.apk")
+
+          if rel_signed.is_file():
+              shutil.copy2(rel_signed, out_dir / f"FlexUnlock-{version}-release-signed.apk")
+          if rel_unsigned.is_file():
+              shutil.copy2(rel_unsigned, out_dir / f"FlexUnlock-{version}-release-unsigned.apk")
+          if dbg_apk.is_file():
+              shutil.copy2(dbg_apk, out_dir / f"FlexUnlock-{version}-debug.apk")
+
+          for f in sorted(out_dir.iterdir()):
+              print(f"Artifact ready: {f.name} ({f.stat().st_size} bytes)")
+          PYEOF
+
+      - name: Upload built APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: flexunlock-apks
+          path: dist_artifacts/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload unit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flexunlock-test-report
+          path: cover-shell/build/reports/tests/testReleaseUnitTest/**
+          retention-days: 7
+          if-no-files-found: ignore
