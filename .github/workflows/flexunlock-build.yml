@@ -118,6 +118,34 @@ jobs:
           print("flexunlock-patch.zip applied cleanly.")
           PYEOF
 
+      - name: Configure Gradle and Kotlin compiler memory limits
+        run: |
+          python3 - <<'PYEOF'
+          from pathlib import Path
+
+          gp = Path("gradle.properties")
+          existing = gp.read_text(encoding="utf-8") if gp.is_file() else ""
+          lines = [l for l in existing.splitlines() if l.strip()]
+          kv = {}
+          for l in lines:
+              if "=" in l and not l.lstrip().startswith("#"):
+                  k = l.split("=", 1)[0].strip()
+                  kv[k] = l
+
+          defaults = {
+              "org.gradle.jvmargs": "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8",
+              "kotlin.daemon.jvmargs": "kotlin.daemon.jvmargs=-Xmx3072m",
+              "org.gradle.parallel": "org.gradle.parallel=false",
+          }
+          for k, entry in defaults.items():
+              if k not in kv:
+                  lines.append(entry)
+
+          gp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("Effective gradle.properties:")
+          print(gp.read_text(encoding="utf-8"))
+          PYEOF
+
       - name: Prepare release signing if Secrets exist
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -155,9 +183,13 @@ jobs:
         with:
           gradle-version: "8.13"
 
-      - name: Run unit tests, lint, and assemble APKs
+      - name: Run unit tests, lint, and assemble Release APK
         run: |
-          gradle :cover-shell:testReleaseUnitTest :cover-shell:lintVitalRelease :cover-shell:assembleRelease :cover-shell:assembleDebug --no-daemon
+          gradle :cover-shell:testReleaseUnitTest :cover-shell:lintVitalRelease :cover-shell:assembleRelease --no-daemon --max-workers=2
+
+      - name: Assemble Debug APK
+        run: |
+          gradle :cover-shell:assembleDebug --no-daemon --max-workers=2
 
       - name: Collect build outputs
         run: |
@@ -200,11 +232,14 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-      - name: Upload unit test report on failure
+      - name: Upload test and lint reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: flexunlock-test-report
-          path: cover-shell/build/reports/tests/testReleaseUnitTest/**
+          name: flexunlock-failure-reports
+          path: |
+            cover-shell/build/reports/tests/testReleaseUnitTest/**
+            cover-shell/build/reports/lint-results-*.html
+            cover-shell/build/reports/lint-results-*.xml
           retention-days: 7
           if-no-files-found: ignore
