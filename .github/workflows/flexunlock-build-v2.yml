@@ -301,10 +301,10 @@ jobs:
           )
           print(verify_res.stdout)
 
-          m_digest = re.search(r"Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F]+)", verify_res.stdout)
+          m_digest = re.search(r"certificate SHA-256 digest:\s*([0-9a-fA-F:]+)", verify_res.stdout, re.IGNORECASE)
           if not m_digest:
-              raise RuntimeError("Failed to parse Signer #1 SHA-256 digest from apksigner output.")
-          actual_sha256 = m_digest.group(1).lower()
+              raise RuntimeError("Failed to parse certificate SHA-256 digest from apksigner output.")
+          actual_sha256 = m_digest.group(1).replace(":", "").lower()
 
           expected_file = Path(".expected_cert_sha256")
           if expected_file.is_file():
