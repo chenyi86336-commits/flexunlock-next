@@ -1,113 +1,99 @@
-# FlexUnlock	中文/[English](https://github.com/AndyNull/flexunlock/blob/main/README-en.md)
+<div align="center">
 
-FlexUnlock 是面向 Samsung Galaxy Z Flip5 / Flip6 外屏的 LSPosed 模块。
+# flexunlock-next
 
-> 当前版本：`1.8.22`
->
-> 适配目标：Samsung Galaxy Z Flip5 / Z Flip6、One UI 8.5；本轮真机验证为 Z Flip5、Android 16。
+**三星 Galaxy Z Flip 系列外屏完整体验增强模块（LSPosed）**
 
-## 主要功能
+[![Version](https://img.shields.io/badge/version-v1.8.43-blue.svg)](https://github.com/chenyi86336-commit/flexunlock-next/releases)
+[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20One%20UI-brightgreen.svg)](https://github.com/chenyi86336-commit/flexunlock-next)
+[![Framework](https://img.shields.io/badge/framework-LSPosed-orange.svg)](https://github.com/LSPosed/LSPosed)
+[![Forked From](https://img.shields.io/badge/forked%20from-AndyNull%2Fflexunlock-lightgrey.svg)](https://github.com/AndyNull/flexunlock)
 
-- 在外屏使用三星桌面、应用抽屉、任务栏和最近任务。
-- 原始外屏桌面与完整 DeX 桌面切换。
-- 原始快捷设置与完整快捷设置切换。
-- 外屏应用允许列表、搜索、全局缩放和单应用显示配置。
-- 外屏分辨率、DPI、旋转角度和应用布局控制。
-- HDMI、DisplayPort 与 scrcpy 虚拟显示器的独立显示目标。
-- 有线外屏分辨率与刷新率独立选择，选项来自实际支持的显示 mode。
-- scrcpy 外接桌面、任务栏、应用菜单、最近任务、壁纸和导航按钮隔离。
-- 隐藏异形区域：同步裁剪显示形状、圆角和触摸区域，底部手势按裁剪后的完整宽度分为最近任务、主页和返回三段。
-- 0°、90°、180°、270°旋转，以及系统旋转锁定同步。
-- 外屏通知、亮度、媒体、真实闪光灯手电筒和锁屏组件。
-- 通知页复用 SystemUI 通知集合；系统未提供 USB 用途通知时补充不可清除的真实 USB 状态卡，点按进入系统 USB 设置。
-- 通知清除遵守常驻及不可清除标志，“全部清除”保留受保护通知。
-- 外屏锁屏自动息屏时间独立设置；解锁后继续使用系统屏幕超时。
-- 视频、导航等应用的屏幕常亮策略。
-- Honeyboard 紧凑键盘及百分比调整。
-- 停止和恢复三星系统更新。
-- 关于页反馈与诊断日志：精简/全量采集、大小上限、分享和删除。
-- 浅色、深色和跟随系统主题，以及应用内更新检查。
-- 默认简体中文；主页语言卡片可切换英文，退出应用后保留语言选择。
+*基于 [AndyNull/flexunlock](https://github.com/AndyNull/flexunlock) 深度迭代与持续优化的增强分支*
 
-## 更新日志
-[查看详情](CHANGELOG.md)
+</div>
 
-### 1.8.22 验证
+---
 
-- 255 项单元测试通过；Release APK 构建及签名验证通过。
-- Z Flip5 冷启动后验证隐藏异形区域下的 0° / 90° / 180° / 270° 显示形状、圆角和手势区域；新底边 BACK / HOME 手势有效。
-- USB 状态卡可打开普通 USB 用途页；清除全部后 USB 与系统常驻卡保留，不改变 USB 用途。
-- 本轮未重测真实 QQ 来信、USB 拔插或锁屏认证挑战；Flip6 本轮未实测。
+## ✨ 项目简介
 
-## 安装要求
+`flexunlock-next` 是一款面向三星 Galaxy Z Flip 折叠屏手机的 LSPosed 模块，致力于突破原厂外屏限制，提供接近原生且高度流畅的**外屏完整模式（Full Mode）**体验。
 
-1. Samsung Galaxy Z Flip5 或 Z Flip6。
-2. One UI 8.5 固件。
-3. Magisk、Zygisk 和 LSPosed 已安装并启用。
-4. 在 LSPosed 中启用 FlexUnlock，并配置正确作用域。
+本分支在原项目基础上，重点针对 **锁屏 Now Bar 音乐展开卡片、外屏桌面网格稳定性、系统级流畅度与低延迟加载** 进行了底层重构与专项修复。
 
-## 安装方法
+---
 
-1. 从 GitHub Releases 下载已签名 APK。
-2. 安装 APK；升级时可直接覆盖安装。
-3. 在 LSPosed 中启用模块和作用域。
-4. 完整重启手机，使 `system_server`、SystemUI 和 Launcher Hook 生效。
+## 🚀 核心特性
 
-## 基本使用
+### 1. 外屏完整模式与原生交互
+- **完整控制中心与状态栏（Full QS）**：外屏直接支持完整下拉通知栏、快捷开关、状态栏图标与胶囊布局适配。
+- **外屏应用无限制运行**：解除外屏应用白名单限制，点击通知或卡片可直接跳转对应应用。
+- **外屏专项适配**：涵盖外屏输入法（IME）、智能截屏（Smart Capture）、密码锁屏（Bouncer）、边缘面板/弹窗及手势导航优化。
 
-- “应用”：选择允许从外屏启动的应用，并设置显示比例。
-- “磁贴”：选择原始或完整快捷设置布局。
-- “控制”：切换桌面、DeX、分辨率、刷新率、旋转、异形区域和息屏时间。
-- “外接显示”：选择 HDMI、DisplayPort 或 scrcpy 目标及独立 mode。
-- “主题”：切换模块 App 的显示主题。
-- “关于 / 反馈与诊断”：生成精简或全量日志并分享给维护者。
+### 2. 锁屏 Now Bar 媒体卡片升级（v1.8.43）
+- **外屏原生 1:1 展开播放器**：接管同进程存活的外屏原生 `ViewPager2` 展开容器，与主锁屏媒体数据源实时同步，彻底告别竖屏播放器在外屏挤爆的问题。
+- **折叠态与展开态无损衔接**：保留外屏折叠态胶囊原样显示，展开态按方屏比例精准适配尺寸，同时防止副屏熄屏或刷新时异常回收视图。
+- **直达音乐应用**：在完整模式下放行外屏白名单拦截，点击音乐卡片本体可直接打开对应音乐 App。
 
-## 构建
+### 3. 外屏桌面与网格稳定守护
+- **杜绝冷启动网格翻转**：修复软重启或刚解锁时因分辨率同步时间窗导致外屏 4×6 偶发翻成 6×4 的问题。
+- **精准作用域隔离**：严格校验显示屏上下文，仅对主屏幕（Workspace / Home）生效，避免误伤文件夹（Folder）与底部托盘（Hotseat）。
+- **无损动效与裁剪**：优化 `WorkspaceCellLayout` 裁剪策略，确保桌面编辑缩放、图标角标及跨页拖拽流畅自然。
 
-需要 JDK 17、Android SDK 34 和 Gradle 8.x。仓库不提交 Gradle Wrapper，请使用本机 Gradle 发行版：
+### 4. 底层性能与流畅度优化
+- **消除 `system_server` 锁竞争**：`Dimmer` 逐帧 Hook 改读内存快照，彻底移除 `WindowManagerService` 全局锁内的跨服务 IPC 调用，大幅减少过场掉帧。
+- **零延迟应用启动**：`ActivityStarter` 链路改用同进程内存状态判断，解决应用打开与跳转偶发加载不及时的卡顿。
+- **高频热路径缓存**：为桌面逐图标布局、手势分发、模糊渲染及状态栏资源查表全面引入内存 TTL 缓存与资源 ID 缓存。
 
-```powershell
-& "$env:USERPROFILE\.gradle\wrapper\dists\gradle-8.13-bin\5xuhj0ry160q40clulazy9h7d\gradle-8.13\bin\gradle.bat" `
-  :cover-shell:testReleaseUnitTest `
-  :cover-shell:lintVitalRelease `
-  :cover-shell:assembleRelease `
-  --no-daemon
+---
+
+## 📋 环境要求
+
+- **设备**：Samsung Galaxy Z Flip 系列（支持外屏的 One UI 系统）
+- **Root 环境**：Magisk / KernelSU / APatch
+- **Hook 框架**：LSPosed（推荐 Zygisk 版本）
+
+---
+
+## 📦 安装与使用
+
+1. 前往 [Releases](https://github.com/chenyi86336-commit/flexunlock-next/releases) 页面下载最新版本的 APK（或通过仓库 GitHub Actions 自动构建产物获取）。
+2. 安装 APK 并在 **LSPosed 管理器** 中启用 `flexunlock-next` 模块。
+3. 勾选模块推荐的作用域（包含但不限于）：
+   - `系统框架`（System Framework）
+   - `系统界面`（System UI）
+   - `One UI 主屏幕`（One UI Home）
+   - `息屏提醒`（Always On Display / AODService）
+4. **重启设备**（或执行软重启）使全部 Hook 生效。
+5. 打开模块主界面，按需开启外屏完整模式及各项增强开关。
+
+---
+
+## 🛠️ 从源码构建
+
+本项目支持通过 GitHub Actions 云端自动构建，也可以在本地使用 Gradle 编译：
+
+```bash
+git clone https://github.com/chenyi86336-commit/flexunlock-next.git
+cd flexunlock-next
+./gradlew assembleRelease
 ```
 
-APK 输出：`cover-shell/build/outputs/apk/release/cover-shell-release.apk`
+如需运行单元测试：
 
-## 常见问题
+```bash
+./gradlew testDebugUnitTest
+```
 
-### 安装后没有效果
+---
 
-- 确认 LSPosed 已启用模块并设置正确作用域。
-- 确认安装后已经完整重启手机。
-- 检查日志是否包含 `FlexUnlock-SystemBridge` 和 `FlexUnlock-CoverShell`。
+## 🙏 致谢
 
-### 外屏自动息屏异常
+- 感谢原作者 [AndyNull](https://github.com/AndyNull) 开源的 [flexunlock](https://github.com/AndyNull/flexunlock) 项目。
+- 感谢 [LSPosed](https://github.com/LSPosed/LSPosed) 社区提供的强大框架支持。
 
-- 在模块“控制”页面重新选择外屏锁屏时间。
-- 锁屏时使用该独立设置，解锁后使用系统 `SCREEN_OFF_TIMEOUT`。
-- scrcpy 的 `--stay-awake`、`svc power stayon true` 或其他常亮应用会影响测试结果。
+---
 
-### scrcpy 无法显示或操作
+## ⚠️ 免责声明
 
-- 使用 `scrcpy --new-display=1920x1080` 创建虚拟显示器。
-- 确认 scrcpy 连接后重新选择目标显示器。
-- 多个 scrcpy 实例可能产生重复显示任务，建议保留一个实例进行验证。
-
-## 当前限制
-
-- 模块依赖三星系统组件，系统更新后可能需要重新适配。
-- 其他机型和系统版本尚未完整验证。
-- 第三方输入法的显示尺寸受输入法自身策略影响，系统键盘支持更完整。
-- 修改完整模式、显示目标或 LSPosed 作用域后建议完整重启手机。
-
-## 发布内容
-
-GitHub Release 提供：
-
-- `FlexUnlock-1.8.18-release.apk`：已签名 APK。
-- `FlexUnlock-1.8.18-source.zip`：清理后的源代码包。
-
-[GitHub Releases](https://github.com/AndyNull/flexunlock/releases)
+本模块涉及对系统框架（`system_server`）、系统界面及桌面的运行时 Hook。使用前请做好重要数据备份，如在特定系统版本或固件下出现异常，请先在 LSPosed 中停用模块并重启设备。欢迎在 [Issues](https://github.com/chenyi86336-commit/flexunlock-next/issues) 中附带日志反馈问题。
